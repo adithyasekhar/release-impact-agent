@@ -140,3 +140,4 @@ on current `main`. One line per day, appended by the
 | 2026-12-02 | 0.1.0 | ✅ 5 findings, tests green |
 | 2026-12-03 | 0.1.0 | ✅ 5 findings, tests green |
 | 2026-12-04 | 0.1.0 | ✅ 5 findings, tests green |
+| 2026-12-05 | 0.1.0 | ✅ 5 findings, tests green |
