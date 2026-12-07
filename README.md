@@ -27,7 +27,8 @@ Twice a year (R1/R2), every Workday customer plays the same game: read hundreds 
 ## Quick start
 
 ```bash
-pip install release-impact-agent            # or: pip install -e . from a clone
+pip install "release-impact-agent @ git+https://github.com/adithyasekhar/release-impact-agent.git"   # not on PyPI yet
+# or, from a clone: pip install -e .
 
 # one shot: scan + analyze + report
 release-impact run ~/StudioWorkspace \
@@ -45,7 +46,7 @@ pip install -e .
 release-impact run tests/fixtures/studio_workspace \
   --notes examples/release-notes-2026R2-sample.csv \
   --release-label 2026R2 --no-claude
-open reports/impact-report.html
+open reports/impact-report.html   # Windows: start reports\impact-report.html
 ```
 
 Sample output (from the fixtures above):
@@ -75,7 +76,7 @@ release-impact report --inventory inventory.json --findings findings.json --outd
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
-pip install "release-impact-agent[claude]"
+pip install "release-impact-agent[claude] @ git+https://github.com/adithyasekhar/release-impact-agent.git"
 release-impact run ~/StudioWorkspace --notes whats-new.csv
 ```
 
@@ -86,7 +87,7 @@ Claude never creates or removes matches — it only refines severity and writes 
 Drive the agent conversationally from Claude Desktop or Claude Code:
 
 ```bash
-pip install "release-impact-agent[mcp]"
+pip install "release-impact-agent[mcp] @ git+https://github.com/adithyasekhar/release-impact-agent.git"
 claude mcp add release-impact -- release-impact mcp
 ```
 

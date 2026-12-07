@@ -44,7 +44,7 @@ def _analyze(inv: Inventory, notes_path: Path, use_claude: bool) -> tuple[list, 
 def cmd_scan(args: argparse.Namespace) -> int:
     inv = _scan(Path(args.workspace))
     out = Path(args.output)
-    out.write_text(json.dumps(inv.to_dict(), indent=2))
+    out.write_text(json.dumps(inv.to_dict(), indent=2), encoding="utf-8")
     print(f"Scanned {len(inv.artifacts)} artifact(s) -> {out}")
     for a in inv.artifacts:
         services = ", ".join(w.key() for w in a.wws) or "-"
@@ -53,13 +53,13 @@ def cmd_scan(args: argparse.Namespace) -> int:
 
 
 def cmd_analyze(args: argparse.Namespace) -> int:
-    inv = Inventory.from_dict(json.loads(Path(args.inventory).read_text()))
+    inv = Inventory.from_dict(json.loads(Path(args.inventory).read_text(encoding="utf-8")))
     items, findings = _analyze(inv, Path(args.notes), use_claude=not args.no_claude)
     out = Path(args.output)
     out.write_text(json.dumps({
         "items": [i.to_dict() for i in items],
         "findings": [f.to_dict() for f in findings],
-    }, indent=2))
+    }, indent=2), encoding="utf-8")
     print(f"{len(findings)} finding(s) from {len(items)} release item(s) -> {out}")
     return 0
 
@@ -68,8 +68,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     from .report.html_report import render_html
     from .report.markdown_report import render_markdown
 
-    inv = Inventory.from_dict(json.loads(Path(args.inventory).read_text()))
-    data = json.loads(Path(args.findings).read_text())
+    inv = Inventory.from_dict(json.loads(Path(args.inventory).read_text(encoding="utf-8")))
+    data = json.loads(Path(args.findings).read_text(encoding="utf-8"))
     from .release_notes.models import ReleaseItem
     items = [ReleaseItem.from_dict(d) for d in data["items"]]
     findings = [Finding(**f) for f in data["findings"]]
@@ -77,9 +77,9 @@ def cmd_report(args: argparse.Namespace) -> int:
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     (outdir / "impact-report.md").write_text(
-        render_markdown(inv, items, findings, args.release_label))
+        render_markdown(inv, items, findings, args.release_label), encoding="utf-8")
     (outdir / "impact-report.html").write_text(
-        render_html(inv, items, findings, args.release_label))
+        render_html(inv, items, findings, args.release_label), encoding="utf-8")
     print(f"Reports written to {outdir}/impact-report.{{md,html}}")
     return 0
 
@@ -93,15 +93,15 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    (outdir / "inventory.json").write_text(json.dumps(inv.to_dict(), indent=2))
+    (outdir / "inventory.json").write_text(json.dumps(inv.to_dict(), indent=2), encoding="utf-8")
     (outdir / "findings.json").write_text(json.dumps({
         "items": [i.to_dict() for i in items],
         "findings": [f.to_dict() for f in findings],
-    }, indent=2))
+    }, indent=2), encoding="utf-8")
     (outdir / "impact-report.md").write_text(
-        render_markdown(inv, items, findings, args.release_label))
+        render_markdown(inv, items, findings, args.release_label), encoding="utf-8")
     (outdir / "impact-report.html").write_text(
-        render_html(inv, items, findings, args.release_label))
+        render_html(inv, items, findings, args.release_label), encoding="utf-8")
 
     label = args.release_label or (items[0].release if items else "Workday Release")
     print(f"{len(inv.artifacts)} artifacts, {len(items)} items, {len(findings)} findings")

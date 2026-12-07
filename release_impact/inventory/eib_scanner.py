@@ -76,7 +76,7 @@ def scan_eib(root: Path) -> Inventory:
     for f in sorted(root.glob("**/*.xml")):
         if f.name == "assembly.xml":  # studio, not EIB
             continue
-        text = f.read_text(errors="replace")
+        text = f.read_text(encoding="utf-8", errors="replace")
         if not looks_like_eib(text):
             continue
         wws, raas = scan_eib_text(text)

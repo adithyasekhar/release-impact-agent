@@ -136,7 +136,7 @@ def scan_studio(root: Path) -> Inventory:
     """Scan a Studio workspace (or any folder tree) for assembly files."""
     inv = Inventory(root=str(root))
     for f in _find_assembly_files(root):
-        text = f.read_text(errors="replace")
+        text = f.read_text(encoding="utf-8", errors="replace")
         wws, raas, rest, external, notes = scan_assembly_text(text)
         # Project name = folder containing the assembly (or file stem for *.assembly)
         name = f.parent.name if f.name == "assembly.xml" else f.stem
