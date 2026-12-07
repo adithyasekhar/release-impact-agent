@@ -1,6 +1,6 @@
 """MCP server mode — drive the agent from Claude Desktop or Claude Code.
 
-Requires the optional dependency:  pip install "release-impact-agent[mcp]"
+Requires the optional dependency:  pip install "release-impact-agent[mcp] @ git+https://github.com/adithyasekhar/release-impact-agent.git"
 Register with:  claude mcp add release-impact -- release-impact mcp
 """
 
@@ -13,7 +13,7 @@ try:
     from mcp.server.fastmcp import FastMCP
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
-        "MCP mode needs the 'mcp' package: pip install 'release-impact-agent[mcp]'"
+        "MCP mode needs the 'mcp' package: pip install 'release-impact-agent[mcp] @ git+https://github.com/adithyasekhar/release-impact-agent.git'"
     ) from exc
 
 from .analysis.classifier import classify_fallback, classify_with_claude
@@ -98,9 +98,9 @@ def generate_report(output_dir: str, release_label: str = "") -> str:
     outdir.mkdir(parents=True, exist_ok=True)
     inv, items, findings = _state["inventory"], _state["items"], _state["findings"]
     (outdir / "impact-report.md").write_text(
-        render_markdown(inv, items, findings, release_label))
+        render_markdown(inv, items, findings, release_label), encoding="utf-8")
     (outdir / "impact-report.html").write_text(
-        render_html(inv, items, findings, release_label))
+        render_html(inv, items, findings, release_label), encoding="utf-8")
     return json.dumps({"written": [str(outdir / "impact-report.md"),
                                    str(outdir / "impact-report.html")]})
 

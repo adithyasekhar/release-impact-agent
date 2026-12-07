@@ -135,7 +135,7 @@ def load_csv(path: Path) -> list[ReleaseItem]:
 
 
 def load_json(path: Path) -> list[ReleaseItem]:
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     if isinstance(data, dict):
         data = data.get("items", [])
     return [enrich_from_text(ReleaseItem.from_dict(d)) for d in data]
