@@ -1,0 +1,31 @@
+# Scheduled health check: re-runs tests and the full pipeline against the
+# bundled sample workspace with freshly resolved dependencies, so an upstream
+# release that breaks the tool fails here (GitHub emails on failure) even when
+# nobody has pushed. It does not commit anything.
+
+name: Scheduled health check
+
+on:
+  schedule:
+    - cron: "23 15 * * 1"   # Mondays 15:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Pipeline smoke run on bundled sample
+        run: |
+          release-impact run tests/fixtures/studio_workspace \
+            --notes examples/release-notes-2026R2-sample.csv \
+            --release-label 2026R2 --no-claude --outdir /tmp/health
+          python -c "import json; f = json.load(open('/tmp/health/findings.json'))['findings']; print(len(f), 'findings'); assert f, 'expected findings on the sample workspace'"
